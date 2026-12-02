@@ -20,6 +20,503 @@ const PRESET_QUOTES = [
   "Felices fiestas y próspero año."
 ];
 
+// Diccionario centralizado de feriados por código ISO de país.
+// Cada país puede combinar:
+// - fixed: feriados en fecha fija (m: 0 = Enero ... 11 = Diciembre, d: día del mes)
+// - easter: feriados calculados sumando/restando días a la fecha de Pascua
+// - nth: feriados según el n-ésimo día de la semana (weekday: 0 = Dom ... 6 = Sáb) del mes
+const COUNTRY_RULES = {
+  // --- SUDAMÉRICA ---
+  AR: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 2, d: 24, name: "Memoria" },
+      { m: 3, d: 2, name: "Malvinas" },
+      { m: 4, d: 1, name: "Trabajador" },
+      { m: 4, d: 25, name: "Rev. de Mayo" },
+      { m: 5, d: 17, name: "Güemes" },
+      { m: 5, d: 20, name: "Bandera" },
+      { m: 6, d: 9, name: "Independencia" },
+      { m: 7, d: 17, name: "San Martín" },
+      { m: 9, d: 12, name: "Diversidad" },
+      { m: 10, d: 20, name: "Soberanía" },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -48, name: "Carnaval" },
+      { offset: -47, name: "Carnaval" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  BO: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 22, name: "Estado Plurinacional" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 5, d: 21, name: "Año Nuevo Andino" },
+      { m: 7, d: 6, name: "Independencia" },
+      { m: 10, d: 2, name: "Todos los Difuntos" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -48, name: "Carnaval" },
+      { offset: -47, name: "Carnaval" },
+      { offset: -2, name: "Viernes Santo" },
+      { offset: 60, name: "Corpus Christi" }
+    ]
+  },
+  BR: {
+    fixed: [
+      { m: 0, d: 1, name: "Confraternização Universal" },
+      { m: 3, d: 21, name: "Tiradentes" },
+      { m: 4, d: 1, name: "Dia do Trabalho" },
+      { m: 8, d: 7, name: "Independência do Brasil" },
+      { m: 9, d: 12, name: "Nossa Senhora Aparecida" },
+      { m: 10, d: 2, name: "Finados" },
+      { m: 10, d: 15, name: "Proclamação da República" },
+      { m: 10, d: 20, name: "Consciência Negra" },
+      { m: 11, d: 25, name: "Natal" }
+    ],
+    easter: [
+      { offset: -48, name: "Carnaval" },
+      { offset: -47, name: "Carnaval" },
+      { offset: -2, name: "Sexta-feira Santa" },
+      { offset: 60, name: "Corpus Christi" }
+    ]
+  },
+  CL: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 4, d: 21, name: "Glorias Navales" },
+      { m: 5, d: 20, name: "Pueblos Indígenas" },
+      { m: 6, d: 16, name: "Virgen del Carmen" },
+      { m: 7, d: 15, name: "Asunción" },
+      { m: 8, d: 18, name: "Fiestas Patrias" },
+      { m: 8, d: 19, name: "Glorias del Ejército" },
+      { m: 9, d: 12, name: "Encuentro Dos Mundos" },
+      { m: 9, d: 31, name: "Iglesias Evangélicas" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [{ offset: -2, name: "Viernes Santo" }]
+  },
+  CO: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 6, d: 20, name: "Independencia" },
+      { m: 7, d: 7, name: "Batalla de Boyacá" },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" },
+      { offset: 60, name: "Corpus Christi" },
+      { offset: 68, name: "Sagrado Corazón" }
+    ]
+  },
+  EC: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 4, d: 24, name: "Batalla de Pichincha" },
+      { m: 7, d: 10, name: "Primer Grito Indep." },
+      { m: 9, d: 9, name: "Indep. de Guayaquil" },
+      { m: 10, d: 2, name: "Día de los Difuntos" },
+      { m: 10, d: 3, name: "Indep. de Cuenca" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -48, name: "Carnaval" },
+      { offset: -47, name: "Carnaval" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  PY: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 2, d: 1, name: "Día de los Héroes" },
+      { m: 4, d: 1, name: "Día del Trabajador" },
+      { m: 4, d: 14, name: "Independencia" },
+      { m: 4, d: 15, name: "Independencia" },
+      { m: 5, d: 12, name: "Paz del Chaco" },
+      { m: 7, d: 15, name: "Fundación de Asunción" },
+      { m: 8, d: 29, name: "Batalla de Boquerón" },
+      { m: 11, d: 8, name: "Virgen de Caacupé" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  PE: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 5, d: 7, name: "Batalla de Arica y Bandera" },
+      { m: 5, d: 29, name: "San Pedro y San Pablo" },
+      { m: 6, d: 23, name: "Día de la Fuerza Aérea" },
+      { m: 6, d: 28, name: "Fiestas Patrias" },
+      { m: 6, d: 29, name: "Fiestas Patrias" },
+      { m: 7, d: 6, name: "Batalla de Junín" },
+      { m: 7, d: 30, name: "Santa Rosa de Lima" },
+      { m: 9, d: 8, name: "Combate de Angamos" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 8, name: "Inmaculada Concepción" },
+      { m: 11, d: 9, name: "Batalla de Ayacucho" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  UY: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 6, name: "Reyes" },
+      { m: 3, d: 19, name: "Treinta y Tres" },
+      { m: 4, d: 1, name: "Día de los Trabajadores" },
+      { m: 4, d: 18, name: "Batalla de Las Piedras" },
+      { m: 5, d: 19, name: "Natalicio de Artigas" },
+      { m: 6, d: 18, name: "Jura de la Constitución" },
+      { m: 7, d: 25, name: "Declaratoria de la Independencia" },
+      { m: 9, d: 12, name: "Día de la Raza" },
+      { m: 10, d: 2, name: "Día de los Difuntos" },
+      { m: 11, d: 25, name: "Navidad" }
+    ]
+  },
+  VE: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 3, d: 19, name: "Declaración Indep." },
+      { m: 4, d: 1, name: "Día del Trabajador" },
+      { m: 5, d: 24, name: "Batalla de Carabobo" },
+      { m: 6, d: 5, name: "Día de la Independencia" },
+      { m: 6, d: 24, name: "Natalicio del Libertador" },
+      { m: 9, d: 12, name: "Resistencia Indígena" },
+      { m: 11, d: 24, name: "Nochebuena" },
+      { m: 11, d: 25, name: "Navidad" },
+      { m: 11, d: 31, name: "Fin de Año" }
+    ],
+    easter: [
+      { offset: -48, name: "Carnaval" },
+      { offset: -47, name: "Carnaval" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+
+  // --- NORTEAMÉRICA, CENTROAMÉRICA Y CARIBE ---
+  CA: {
+    fixed: [
+      { m: 0, d: 1, name: "New Year's Day" },
+      { m: 6, d: 1, name: "Canada Day" },
+      { m: 8, d: 30, name: "Truth & Reconciliation" },
+      { m: 10, d: 11, name: "Remembrance Day" },
+      { m: 11, d: 25, name: "Christmas Day" },
+      { m: 11, d: 26, name: "Boxing Day" }
+    ],
+    easter: [{ offset: -2, name: "Good Friday" }],
+    nth: [
+      { m: 8, weekday: 1, n: 1, name: "Labour Day" },
+      { m: 9, weekday: 1, n: 2, name: "Thanksgiving" }
+    ]
+  },
+  CR: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 3, d: 11, name: "Juan Santamaría" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 6, d: 25, name: "Anexión de Nicoya" },
+      { m: 7, d: 2, name: "Virgen de los Ángeles" },
+      { m: 7, d: 15, name: "Día de la Madre" },
+      { m: 8, d: 15, name: "Independencia" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  CU: {
+    fixed: [
+      { m: 0, d: 1, name: "Triunfo de la Revolución" },
+      { m: 0, d: 2, name: "Día de la Victoria" },
+      { m: 4, d: 1, name: "Día de los Trabajadores" },
+      { m: 6, d: 25, name: "Asalto al Moncada" },
+      { m: 6, d: 26, name: "Rebeldía Nacional" },
+      { m: 6, d: 27, name: "Rebeldía Nacional" },
+      { m: 9, d: 10, name: "Inicio de las Guerras" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [{ offset: -2, name: "Viernes Santo" }]
+  },
+  DO: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 6, name: "Día de Reyes" },
+      { m: 0, d: 21, name: "Virgen de la Altagracia" },
+      { m: 0, d: 26, name: "Juan Pablo Duarte" },
+      { m: 1, d: 27, name: "Independencia Nacional" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 7, d: 16, name: "Restauración" },
+      { m: 10, d: 6, name: "Día de la Constitución" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -2, name: "Viernes Santo" },
+      { offset: 60, name: "Corpus Christi" }
+    ]
+  },
+  SV: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 4, d: 10, name: "Día de la Madre" },
+      { m: 7, d: 6, name: "Fiestas de San Salvador" },
+      { m: 8, d: 15, name: "Independencia" },
+      { m: 10, d: 2, name: "Día de los Difuntos" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  US: {
+    fixed: [
+      { m: 0, d: 1, name: "New Year's Day" },
+      { m: 5, d: 19, name: "Juneteenth" },
+      { m: 6, d: 4, name: "Independence Day" },
+      { m: 10, d: 11, name: "Veterans Day" },
+      { m: 11, d: 25, name: "Christmas Day" }
+    ],
+    nth: [
+      { m: 0, weekday: 1, n: 3, name: "MLK Jr. Day" },
+      { m: 1, weekday: 1, n: 3, name: "Presidents' Day" },
+      { m: 4, weekday: 1, n: 4, name: "Memorial Day" },
+      { m: 8, weekday: 1, n: 1, name: "Labor Day" },
+      { m: 9, weekday: 1, n: 2, name: "Columbus Day" },
+      { m: 10, weekday: 4, n: 4, name: "Thanksgiving" }
+    ]
+  },
+  GT: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 5, d: 30, name: "Día del Ejército" },
+      { m: 7, d: 15, name: "Asunción" },
+      { m: 8, d: 15, name: "Independencia" },
+      { m: 9, d: 20, name: "Revolución de 1944" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 24, name: "Nochebuena" },
+      { m: 11, d: 25, name: "Navidad" },
+      { m: 11, d: 31, name: "Fin de Año" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  HN: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 3, d: 14, name: "Día de las Américas" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 8, d: 15, name: "Independencia" },
+      { m: 9, d: 3, name: "Francisco Morazán" },
+      { m: 9, d: 12, name: "Día de la Raza" },
+      { m: 9, d: 21, name: "Fuerzas Armadas" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  MX: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 8, d: 16, name: "Independencia" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    nth: [
+      { m: 1, weekday: 1, n: 1, name: "Constitución" },
+      { m: 2, weekday: 1, n: 3, name: "Benito Juárez" },
+      { m: 10, weekday: 1, n: 3, name: "Revolución" }
+    ]
+  },
+  NI: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajador" },
+      { m: 6, d: 19, name: "Revolución Popular" },
+      { m: 7, d: 1, name: "Santo Domingo" },
+      { m: 7, d: 10, name: "Santo Domingo" },
+      { m: 8, d: 14, name: "Batalla de San Jacinto" },
+      { m: 8, d: 15, name: "Independencia" },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -3, name: "Jueves Santo" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  PA: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 9, name: "Día de los Mártires" },
+      { m: 4, d: 1, name: "Día del Trabajador" },
+      { m: 10, d: 3, name: "Separación de Colombia" },
+      { m: 10, d: 4, name: "Día de la Bandera" },
+      { m: 10, d: 5, name: "Colón" },
+      { m: 10, d: 10, name: "Primer Grito en Villa de Los Santos" },
+      { m: 10, d: 28, name: "Independencia de España" },
+      { m: 11, d: 8, name: "Día de las Madres" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -47, name: "Martes de Carnaval" },
+      { offset: -2, name: "Viernes Santo" }
+    ]
+  },
+  PR: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 6, name: "Día de Reyes" },
+      { m: 5, d: 19, name: "Juneteenth" },
+      { m: 6, d: 4, name: "Independencia EE. UU." },
+      { m: 6, d: 25, name: "Constitución de PR" },
+      { m: 10, d: 11, name: "Veteranos" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [{ offset: -2, name: "Viernes Santo" }],
+    nth: [
+      { m: 0, weekday: 1, n: 3, name: "MLK Jr. Day" },
+      { m: 1, weekday: 1, n: 3, name: "Presidents' Day" },
+      { m: 4, weekday: 1, n: 4, name: "Memorial Day" },
+      { m: 8, weekday: 1, n: 1, name: "Día del Trabajo" },
+      { m: 10, weekday: 4, n: 4, name: "Acción de Gracias" }
+    ]
+  },
+
+  // --- EUROPA ---
+  DE: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 9, d: 3, name: "Unidad Alemana" },
+      { m: 11, d: 25, name: "Navidad" },
+      { m: 11, d: 26, name: "2.º Día de Navidad" }
+    ],
+    easter: [
+      { offset: -2, name: "Viernes Santo" },
+      { offset: 1, name: "Lunes de Pascua" }
+    ]
+  },
+  ES: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 6, name: "Reyes Magos" },
+      { m: 4, d: 1, name: "Día del Trabajador" },
+      { m: 7, d: 15, name: "Asunción" },
+      { m: 9, d: 12, name: "Hispanidad" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 6, name: "Constitución" },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [{ offset: -2, name: "Viernes Santo" }]
+  },
+  FR: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 4, d: 8, name: "Victoria 1945" },
+      { m: 6, d: 14, name: "Bastilla" },
+      { m: 7, d: 15, name: "Asunción" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 10, d: 11, name: "Armisticio" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [{ offset: 1, name: "Lunes de Pascua" }]
+  },
+  IT: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 0, d: 6, name: "Epifanía" },
+      { m: 3, d: 25, name: "Liberación" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 5, d: 2, name: "República" },
+      { m: 7, d: 15, name: "Ferragosto" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" },
+      { m: 11, d: 26, name: "San Esteban" }
+    ],
+    easter: [{ offset: 1, name: "Lunes de Pascua" }]
+  },
+  PT: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 3, d: 25, name: "Día de la Libertad" },
+      { m: 4, d: 1, name: "Día del Trabajador" },
+      { m: 5, d: 10, name: "Día de Portugal" },
+      { m: 7, d: 15, name: "Asunción" },
+      { m: 9, d: 5, name: "Implantación República" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 1, name: "Restauración Indep." },
+      { m: 11, d: 8, name: "Inmaculada" },
+      { m: 11, d: 25, name: "Navidad" }
+    ],
+    easter: [
+      { offset: -2, name: "Viernes Santo" },
+      { offset: 60, name: "Corpus Christi" }
+    ]
+  },
+  GB: {
+    fixed: [
+      { m: 0, d: 1, name: "New Year's Day" },
+      { m: 11, d: 25, name: "Christmas Day" },
+      { m: 11, d: 26, name: "Boxing Day" }
+    ],
+    easter: [
+      { offset: -2, name: "Good Friday" },
+      { offset: 1, name: "Easter Monday" }
+    ]
+  },
+
+  // --- ASIA ---
+  JP: {
+    fixed: [
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 1, d: 11, name: "Fundación Nacional" },
+      { m: 1, d: 23, name: "Cumpleaños Emperador" },
+      { m: 3, d: 29, name: "Día Showa" },
+      { m: 4, d: 3, name: "Constitución" },
+      { m: 4, d: 4, name: "Día Verde" },
+      { m: 4, d: 5, name: "Día del Niño" },
+      { m: 7, d: 11, name: "Día de la Montaña" },
+      { m: 10, d: 3, name: "Cultura" },
+      { m: 10, d: 23, name: "Trabajo" }
+    ],
+    nth: [
+      { m: 0, weekday: 1, n: 2, name: "Mayoría de Edad" },
+      { m: 6, weekday: 1, n: 3, name: "Día del Mar" },
+      { m: 8, weekday: 1, n: 3, name: "Respeto a Mayores" },
+      { m: 9, weekday: 1, n: 2, name: "Deporte" }
+    ]
+  }
+};
+
+// Estado de fotos, encuadre y frase para cada uno de los 12 meses
 const monthsData = MONTHS.map((_, i) => ({
   photoUrl: "",
   imgObj: null,
@@ -92,6 +589,7 @@ function initGrid() {
 function setMonthPhotoFromFile(idx, file) {
   if (!file) return;
 
+  // Libera el ObjectURL anterior para evitar fugas de memoria al cambiar de foto
   if (monthsData[idx].photoUrl) {
     URL.revokeObjectURL(monthsData[idx].photoUrl);
   }
@@ -147,6 +645,7 @@ function selectMonth(idx) {
   renderPills();
 }
 
+// Calcula el domingo de Pascua del año indicado (algoritmo gregoriano)
 function getEaster(y) {
   const a = y % 19;
   const b = Math.floor(y / 100);
@@ -163,136 +662,31 @@ function getEaster(y) {
   return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
 }
 
+// Devuelve el día del mes correspondiente al n-ésimo día de la semana (ej. 3.er lunes de febrero)
 function nthWeekdayOfMonth(year, month, weekday, n) {
   const firstDow = new Date(year, month, 1).getDay();
   const diff = (weekday - firstDow + 7) % 7;
   return 1 + diff + (n - 1) * 7;
 }
 
+// Arma la lista ordenada de feriados a partir de COUNTRY_RULES para el año y país elegidos
 function getHolidaysByCountry(year, country) {
   if (country === "NONE") return [];
-  const add = (dt, n) => {
-    const x = new Date(dt);
-    x.setDate(x.getDate() + n);
-    return x;
-  };
-  const easter = getEaster(year);
-  const gf = add(easter, -2);
-  const list = [];
+  const rule = COUNTRY_RULES[country];
+  if (!rule) return [];
 
-  if (country === "AR") {
-    list.push(
-      { m: 0, d: 1, name: "Año Nuevo" },
-      { m: 2, d: 24, name: "Memoria" },
-      { m: 3, d: 2, name: "Malvinas" },
-      { m: 4, d: 1, name: "Trabajador" },
-      { m: 4, d: 25, name: "Rev. de Mayo" },
-      { m: 5, d: 17, name: "Güemes" },
-      { m: 5, d: 20, name: "Bandera" },
-      { m: 6, d: 9, name: "Independencia" },
-      { m: 7, d: 17, name: "San Martín" },
-      { m: 9, d: 12, name: "Diversidad" },
-      { m: 10, d: 20, name: "Soberanía" },
-      { m: 11, d: 8, name: "Inmaculada" },
-      { m: 11, d: 25, name: "Navidad" }
-    );
-    [add(easter, -48), add(easter, -47)].forEach((dt) =>
-      list.push({ m: dt.getMonth(), d: dt.getDate(), name: "Carnaval" })
-    );
-    list.push({ m: gf.getMonth(), d: gf.getDate(), name: "Viernes Santo" });
-  } else if (country === "BR") {
-    const corpusChristi = add(easter, 60);
-    list.push(
-      { m: 0, d: 1, name: "Confraternização Universal" },
-      { m: 3, d: 21, name: "Tiradentes" },
-      { m: 4, d: 1, name: "Dia do Trabalho" },
-      { m: 8, d: 7, name: "Independência do Brasil" },
-      { m: 9, d: 12, name: "Nossa Senhora Aparecida" },
-      { m: 10, d: 2, name: "Finados" },
-      { m: 10, d: 15, name: "Proclamação da República" },
-      { m: 10, d: 20, name: "Consciência Negra" },
-      { m: 11, d: 25, name: "Natal" }
-    );
-    [add(easter, -48), add(easter, -47)].forEach((dt) =>
-      list.push({ m: dt.getMonth(), d: dt.getDate(), name: "Carnaval" })
-    );
-    list.push({ m: gf.getMonth(), d: gf.getDate(), name: "Sexta-feira Santa" });
-    list.push({ m: corpusChristi.getMonth(), d: corpusChristi.getDate(), name: "Corpus Christi" });
-  } else if (country === "PE") {
-    list.push(
-      { m: 0, d: 1, name: "Año Nuevo" },
-      { m: 4, d: 1, name: "Día del Trabajo" },
-      { m: 5, d: 7, name: "Batalla de Arica y Bandera" },
-      { m: 5, d: 29, name: "San Pedro y San Pablo" },
-      { m: 6, d: 23, name: "Día de la Fuerza Aérea" },
-      { m: 6, d: 28, name: "Fiestas Patrias" },
-      { m: 6, d: 29, name: "Fiestas Patrias" },
-      { m: 7, d: 6, name: "Batalla de Junín" },
-      { m: 7, d: 30, name: "Santa Rosa de Lima" },
-      { m: 9, d: 8, name: "Combate de Angamos" },
-      { m: 10, d: 1, name: "Todos los Santos" },
-      { m: 11, d: 8, name: "Inmaculada Concepción" },
-      { m: 11, d: 9, name: "Batalla de Ayacucho" },
-      { m: 11, d: 25, name: "Navidad" }
-    );
-    const juevesSanto = add(easter, -3);
-    list.push({ m: juevesSanto.getMonth(), d: juevesSanto.getDate(), name: "Jueves Santo" });
-    list.push({ m: gf.getMonth(), d: gf.getDate(), name: "Viernes Santo" });
-  } else if (country === "ES") {
-    list.push(
-      { m: 0, d: 1, name: "Año Nuevo" },
-      { m: 0, d: 6, name: "Reyes Magos" },
-      { m: 4, d: 1, name: "Día del Trabajador" },
-      { m: 7, d: 15, name: "Asunción" },
-      { m: 9, d: 12, name: "Hispanidad" },
-      { m: 10, d: 1, name: "Todos los Santos" },
-      { m: 11, d: 6, name: "Constitución" },
-      { m: 11, d: 8, name: "Inmaculada" },
-      { m: 11, d: 25, name: "Navidad" },
-      { m: gf.getMonth(), d: gf.getDate(), name: "Viernes Santo" }
-    );
-  } else if (country === "MX") {
-    list.push(
-      { m: 0, d: 1, name: "Año Nuevo" },
-      { m: 1, d: nthWeekdayOfMonth(year, 1, 1, 1), name: "Constitución" },
-      { m: 2, d: nthWeekdayOfMonth(year, 2, 1, 3), name: "Benito Juárez" },
-      { m: 4, d: 1, name: "Día del Trabajo" },
-      { m: 8, d: 16, name: "Independencia" },
-      { m: 10, d: nthWeekdayOfMonth(year, 10, 1, 3), name: "Revolución" },
-      { m: 11, d: 25, name: "Navidad" }
-    );
-  } else if (country === "CL") {
-    list.push(
-      { m: 0, d: 1, name: "Año Nuevo" },
-      { m: 4, d: 1, name: "Día del Trabajo" },
-      { m: 4, d: 21, name: "Glorias Navales" },
-      { m: 5, d: 20, name: "Pueblos Indígenas" },
-      { m: 6, d: 16, name: "Virgen del Carmen" },
-      { m: 7, d: 15, name: "Asunción" },
-      { m: 8, d: 18, name: "Fiestas Patrias" },
-      { m: 8, d: 19, name: "Glorias del Ejército" },
-      { m: 9, d: 12, name: "Encuentro Dos Mundos" },
-      { m: 9, d: 31, name: "Iglesias Evangélicas" },
-      { m: 10, d: 1, name: "Todos los Santos" },
-      { m: 11, d: 8, name: "Inmaculada" },
-      { m: 11, d: 25, name: "Navidad" },
-      { m: gf.getMonth(), d: gf.getDate(), name: "Viernes Santo" }
-    );
-  } else if (country === "UY") {
-    list.push(
-      { m: 0, d: 1, name: "Año Nuevo" },
-      { m: 0, d: 6, name: "Reyes" },
-      { m: 3, d: 19, name: "Treinta y Tres" },
-      { m: 4, d: 1, name: "Día de los Trabajadores" },
-      { m: 4, d: 18, name: "Batalla de Las Piedras" },
-      { m: 5, d: 19, name: "Natalicio de Artigas" },
-      { m: 6, d: 18, name: "Jura de la Constitución" },
-      { m: 7, d: 25, name: "Declaratoria de la Independencia" },
-      { m: 9, d: 12, name: "Día de la Raza" },
-      { m: 10, d: 2, name: "Día de los Difuntos" },
-      { m: 11, d: 25, name: "Navidad" }
-    );
-  }
+  const list = [...(rule.fixed || [])];
+  const easter = getEaster(year);
+
+  (rule.easter || []).forEach(({ offset, name }) => {
+    const dt = new Date(easter);
+    dt.setDate(dt.getDate() + offset);
+    list.push({ m: dt.getMonth(), d: dt.getDate(), name });
+  });
+
+  (rule.nth || []).forEach(({ m, weekday, n, name }) => {
+    list.push({ m, d: nthWeekdayOfMonth(year, m, weekday, n), name });
+  });
 
   return list.sort((a, b) => a.m - b.m || a.d - b.d);
 }
@@ -304,6 +698,7 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+// Dibuja la vista previa HTML A4 de los 12 meses y la barra inferior de feriados
 function renderSheet() {
   const year = parseInt(yearInput.value, 10) || 2027;
   const country = countrySelect.value;
@@ -391,6 +786,7 @@ function renderSheet() {
   renderPills();
 }
 
+// Exporta el calendario completo en resolución A4 (2480x3508 px) a un archivo PNG
 $("downloadImgBtn").addEventListener("click", () => {
   msgStatus.style.color = "#166534";
   msgStatus.textContent = "Generando imagen...";
@@ -571,6 +967,7 @@ $("downloadImgBtn").addEventListener("click", () => {
   }
 });
 
+// Eventos de carga de fotos, encuadre, frases y controles generales
 singlePhotoInput.addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (file) setMonthPhotoFromFile(activeMonth, file);
