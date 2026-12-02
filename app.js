@@ -200,6 +200,44 @@ function getHolidaysByCountry(year, country) {
       list.push({ m: dt.getMonth(), d: dt.getDate(), name: "Carnaval" })
     );
     list.push({ m: gf.getMonth(), d: gf.getDate(), name: "Viernes Santo" });
+  } else if (country === "BR") {
+    const corpusChristi = add(easter, 60);
+    list.push(
+      { m: 0, d: 1, name: "Confraternização Universal" },
+      { m: 3, d: 21, name: "Tiradentes" },
+      { m: 4, d: 1, name: "Dia do Trabalho" },
+      { m: 8, d: 7, name: "Independência do Brasil" },
+      { m: 9, d: 12, name: "Nossa Senhora Aparecida" },
+      { m: 10, d: 2, name: "Finados" },
+      { m: 10, d: 15, name: "Proclamação da República" },
+      { m: 10, d: 20, name: "Consciência Negra" },
+      { m: 11, d: 25, name: "Natal" }
+    );
+    [add(easter, -48), add(easter, -47)].forEach((dt) =>
+      list.push({ m: dt.getMonth(), d: dt.getDate(), name: "Carnaval" })
+    );
+    list.push({ m: gf.getMonth(), d: gf.getDate(), name: "Sexta-feira Santa" });
+    list.push({ m: corpusChristi.getMonth(), d: corpusChristi.getDate(), name: "Corpus Christi" });
+  } else if (country === "PE") {
+    list.push(
+      { m: 0, d: 1, name: "Año Nuevo" },
+      { m: 4, d: 1, name: "Día del Trabajo" },
+      { m: 5, d: 7, name: "Batalla de Arica y Bandera" },
+      { m: 5, d: 29, name: "San Pedro y San Pablo" },
+      { m: 6, d: 23, name: "Día de la Fuerza Aérea" },
+      { m: 6, d: 28, name: "Fiestas Patrias" },
+      { m: 6, d: 29, name: "Fiestas Patrias" },
+      { m: 7, d: 6, name: "Batalla de Junín" },
+      { m: 7, d: 30, name: "Santa Rosa de Lima" },
+      { m: 9, d: 8, name: "Combate de Angamos" },
+      { m: 10, d: 1, name: "Todos los Santos" },
+      { m: 11, d: 8, name: "Inmaculada Concepción" },
+      { m: 11, d: 9, name: "Batalla de Ayacucho" },
+      { m: 11, d: 25, name: "Navidad" }
+    );
+    const juevesSanto = add(easter, -3);
+    list.push({ m: juevesSanto.getMonth(), d: juevesSanto.getDate(), name: "Jueves Santo" });
+    list.push({ m: gf.getMonth(), d: gf.getDate(), name: "Viernes Santo" });
   } else if (country === "ES") {
     list.push(
       { m: 0, d: 1, name: "Año Nuevo" },
